@@ -30,10 +30,39 @@ function useTypewriter(words, { typeSpeed = 60, deleteSpeed = 35, delaySpeed = 1
   return text;
 }
 
+function CountUp({ end, suffix = '', duration = 1600 }) {
+  const [val, setVal] = useState(0);
+  const [started, setStarted] = useState(false);
+  const ref = (node) => {
+    if (!node || started) return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setStarted(true); obs.disconnect(); }
+    }, { threshold: 0.4 });
+    obs.observe(node);
+  };
+
+  useEffect(() => {
+    if (!started) return;
+    let start;
+    let raf;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setVal(Math.floor(eased * end));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [started, end, duration]);
+
+  return <span ref={ref}>{val}{suffix}</span>;
+}
+
 const stats = [
-  { value: '25+', label: 'Projects' },
-  { value: '1+', label: 'Years Exp' },
-  { value: '60+', label: 'Skills' },
+  { end: 25, suffix: '+', label: 'Projects' },
+  { end: 1, suffix: '+', label: 'Years Exp' },
+  { end: 60, suffix: '+', label: 'Skills' },
 ];
 
 export default function Hero() {
@@ -105,8 +134,8 @@ export default function Hero() {
 
           <div className="animate-fade-in-up mt-10 grid grid-cols-3 gap-3 max-w-md" style={{ animationDelay: '0.8s' }}>
             {stats.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-3 text-center backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/50">
-                <div className="font-geist text-2xl font-bold text-slate-900 dark:text-white">{s.value}</div>
+              <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-3 text-center backdrop-blur transition-transform duration-300 hover:-translate-y-1 dark:border-neutral-800 dark:bg-neutral-900/50">
+                <div className="font-geist text-2xl font-bold text-slate-900 dark:text-white"><CountUp end={s.end} suffix={s.suffix} /></div>
                 <div className="font-geistmono text-[11px] uppercase tracking-wider text-slate-500 dark:text-neutral-500">{s.label}</div>
               </div>
             ))}
@@ -114,10 +143,10 @@ export default function Hero() {
         </div>
 
         <div className="animate-fade-in-up relative mx-auto w-full max-w-[420px] lg:ml-auto" style={{ animationDelay: '0.35s' }}>
-          <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-tr from-cyan-400/30 via-blue-400/20 to-blue-400/30 blur-3xl dark:from-cyan-500/20 dark:via-blue-500/10 dark:to-blue-500/20" />
-          <div className="glow-card relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/80 p-3 shadow-2xl shadow-cyan-500/5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80">
+          <div className="pulse-glow absolute -inset-6 -z-10 rounded-full bg-gradient-to-tr from-cyan-400/30 via-blue-400/20 to-blue-400/30 blur-3xl dark:from-cyan-500/20 dark:via-blue-500/10 dark:to-blue-500/20" />
+          <div className="float-y glow-card relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/80 p-3 shadow-2xl shadow-cyan-500/5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
-              <Image src="/gotam.jpg" alt="Gotam Dulhani" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-top" />
+              <Image src="/gotam.jpg" alt="Gotam Dulhani" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]" />
             </div>
           </div>
         </div>

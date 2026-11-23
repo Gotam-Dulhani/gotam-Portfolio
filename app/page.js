@@ -8,11 +8,13 @@ import Projects from './components/projects';
 import Contact from './components/contact';
 import Footer from './components/footer';
 import IntroLoader from './components/intro-loader';
+import ScrollProgress from './components/scroll-progress';
 
 export default function Home() {
   return (
     <>
       <IntroLoader />
+      <ScrollProgress />
       <Navbar />
       <main>
         <Hero />
