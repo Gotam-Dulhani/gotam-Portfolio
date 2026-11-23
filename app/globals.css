@@ -2,20 +2,160 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.55s easeOut, transform 0.55s easeOut;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-html {
-  scroll-behavior: smooth;
+/* Typewriter caret */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background-color: #22d3ee;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: caret-blink 1s step-end infinite;
+}
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Skills infinite marquee */
+@keyframes skills-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.skills-marquee-animate {
+  animation: skills-marquee 38s linear infinite;
+}
+.skills-marquee:hover .skills-marquee-animate {
+  animation-play-state: paused;
+}
+
+/* Intro loader */
+@keyframes intro-rise {
+  0% { opacity: 0; transform: translateY(20px) scale(0.96); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.intro-rise {
+  animation: intro-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes intro-bar {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+.intro-bar {
+  transform-origin: left;
+  animation: intro-bar 1.2s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transform: scaleX(0);
+}
+
+/* Animated gradient text */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-gradient-text {
+  background-size: 200% auto;
+  animation: gradient-shift 4s ease infinite;
+}
+
+/* Floating orbs */
+@keyframes float-slow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+@keyframes float-slower {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-40px, 20px) scale(1.08); }
+  66% { transform: translate(30px, -20px) scale(0.96); }
+}
+.orb-float { animation: float-slow 12s ease-in-out infinite; }
+.orb-float-alt { animation: float-slower 15s ease-in-out infinite; }
+
+/* Glow card */
+.glow-card {
+  position: relative;
+}
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(34,211,238,0.4), rgba(99,102,241,0.2), rgba(217,70,239,0.35));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.glow-card:hover::before { opacity: 1; }
+
+/* Grid background */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.dark .bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,0.05) 1px, transparent 1px);
+}
+
+/* Entrance animation */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .skills-marquee-animate {
+    animation: none;
+  }
 }
