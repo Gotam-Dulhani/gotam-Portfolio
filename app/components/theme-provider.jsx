@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext({
-  theme: 'light',
+  theme: 'dark',
   toggleTheme: () => {},
 });
 
@@ -12,29 +12,30 @@ export function useTheme() {
 }
 
 export default function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    let stored = 'light';
+    let stored = null;
     try {
-      stored = localStorage.getItem('gotam-theme') || 'light';
+      stored = localStorage.getItem('gotam-theme');
     } catch {
       /* ignore */
     }
-    const initial =
-      stored === 'dark'
-        ? 'dark'
-        : window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
-    setTheme(initial);
+    if (stored === 'light' || stored === 'dark') {
+      setTheme(stored);
+    }
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('gotam-theme', theme);
+    } catch {
+      /* ignore */
+    }
   }, [theme]);
 
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

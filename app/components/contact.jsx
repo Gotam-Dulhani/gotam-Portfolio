@@ -2,38 +2,44 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Github, Linkedin, Mail, Send } from 'lucide-react';
-import SectionHeading from './section-heading';
-import Reveal from './reveal';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Loader2,
+  Mail,
+  MapPin,
+  Send,
+} from 'lucide-react';
+import LiveClock from './live-clock';
 
-const details = [
-  {
-    label: 'Email',
-    value: 'ghotamdulhani123@gmail.com',
-    href: 'mailto:ghotamdulhani123@gmail.com',
-    icon: Mail,
-  },
+const EMAIL = 'ghotamdulhani123@gmail.com';
+
+const socials = [
   {
     label: 'GitHub',
-    value: 'github.com/Gotam-Dulhani',
+    handle: '@Gotam-Dulhani',
     href: 'https://github.com/Gotam-Dulhani',
     icon: Github,
   },
   {
     label: 'LinkedIn',
-    value: 'linkedin.com/in/gotam-dulhani-47b35b289',
+    handle: 'in/gotam-dulhani',
     href: 'https://www.linkedin.com/in/gotam-dulhani-47b35b289',
     icon: Linkedin,
   },
 ];
 
 const inputClasses =
-  'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-geist text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-cyan-500 dark:focus:ring-cyan-500/10';
+  'w-full rounded-xl border border-line/15 bg-bg px-4 py-3 text-sm text-ink outline-none transition-all duration-300 placeholder:text-muted/70 focus:border-accent/60 focus:ring-2 focus:ring-acid/20';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [feedback, setFeedback] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -49,13 +55,23 @@ export default function Contact() {
     document.head.appendChild(script);
   }, []);
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
     setStatus('loading');
     setFeedback('');
 
@@ -70,7 +86,7 @@ export default function Contact() {
           to_name: 'Gotam Dulhani',
         });
         setStatus('success');
-        setFeedback('Thanks! Your message has been sent successfully.');
+        setFeedback('Message sent. I’ll get back to you soon.');
         setForm({ name: '', email: '', subject: '', message: '' });
       } else {
         throw new Error('EmailJS not loaded');
@@ -78,65 +94,117 @@ export default function Contact() {
     } catch (error) {
       console.error('Email send failed:', error);
       setStatus('error');
-      setFeedback('Something went wrong. Please try again or email me directly.');
+      setFeedback('Something went wrong. Please email me directly instead.');
     }
   }
 
   return (
-    <section id="contact" className="scroll-mt-24 border-t border-slate-200 bg-slate-50/70 py-24 dark:border-neutral-800 dark:bg-neutral-900/20">
-      <div className="mx-auto max-w-6xl px-6">
-        <SectionHeading
-          index={6}
-          label="Contact"
-          title="Let’s build something"
-          subtitle="Have an idea, opportunity, or question? Send a message and I’ll get back to you."
-        />
+    <section id="contact" className="relative overflow-hidden border-t border-line/10 py-20 sm:py-28">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="radial-acid absolute inset-0" />
+        <div className="bg-grid grid-fade absolute inset-0 opacity-40" />
+      </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
-          <Reveal className="lg:col-span-2">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-8">
-              <h3 className="font-geist text-xl font-semibold text-slate-900 dark:text-neutral-100">
-                Contact details
-              </h3>
-              <p className="mt-2 font-geist text-sm leading-relaxed text-slate-600 dark:text-neutral-400">
-                Prefer email or socials? Reach out through any of these channels.
-              </p>
-              <div className="mt-6 flex flex-col gap-4">
-                {details.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      target={item.href.startsWith('http') ? '_blank' : undefined}
-                      className="group flex items-center gap-4 rounded-2xl border border-slate-100 p-3 transition-colors hover:border-cyan-200 hover:bg-cyan-50/50 dark:border-neutral-800 dark:hover:border-cyan-500/30 dark:hover:bg-cyan-500/5"
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400">
-                        <Icon size={19} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-geistmono text-[11px] uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-                          {item.label}
-                        </span>
-                        <span className="block truncate font-geist text-sm text-slate-700 group-hover:text-cyan-700 dark:text-neutral-300 dark:group-hover:text-cyan-300">
-                          {item.value}
-                        </span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+      <div className="container-x">
+        <div className="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div>
+            <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-ultra text-muted sm:text-[11px]">
+              <span className="text-accent">(06)</span>
+              <span className="h-px w-8 bg-line/20" />
+              <span>Contact</span>
             </div>
-          </Reveal>
 
-          <Reveal delay={0.1} className="lg:col-span-3">
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-8"
-            >
+            <h2 className="mt-4 text-[clamp(2.6rem,5.4vw,4.6rem)] font-semibold leading-[0.98] tracking-tightest">
+              Have an idea?
+              <br />
+              <span className="font-display font-normal italic text-accent">
+                Let&apos;s build it.
+              </span>
+            </h2>
+
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+              I&apos;m always up for ambitious projects, interesting problems, and conversations
+              about AI, product, or the next big thing. The inbox is open.
+            </p>
+
+            <div className="mt-8 flex items-center gap-3">
+              <Link
+                href={`mailto:${EMAIL}`}
+                className="link-line break-all text-base font-medium sm:text-lg"
+              >
+                {EMAIL}
+              </Link>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label={copied ? 'Email copied' : 'Copy email address'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line/15 text-muted transition-colors hover:border-accent/40 hover:text-ink"
+              >
+                {copied ? <Check size={13} className="text-accent" /> : <Copy size={13} />}
+              </button>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-3">
+              {socials.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <Link
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between border-b border-line/10 py-3"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon size={15} className="text-muted transition-colors group-hover:text-accent" />
+                      <span className="text-sm font-medium">{social.label}</span>
+                      <span className="font-mono text-[10px] text-muted">{social.handle}</span>
+                    </span>
+                    <ArrowUpRight
+                      size={15}
+                      className="text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={12} className="text-accent" /> Karachi, PK
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="pulse-ring absolute inline-flex h-full w-full rounded-full bg-acid" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-acid" />
+                </span>
+                Local <LiveClock className="text-ink" withSeconds />
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Mail size={12} className="text-accent" /> Replies within 24h
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-[28px] border border-line/10 bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+                  Project inquiry / 01
+                </p>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight">Send a message</h3>
+              </div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-acid text-black">
+                <Send size={15} />
+              </span>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-geist text-sm font-medium text-slate-700 dark:text-neutral-300">Name</span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                    Name
+                  </span>
                   <input
                     type="text"
                     name="name"
@@ -148,7 +216,9 @@ export default function Contact() {
                   />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-geist text-sm font-medium text-slate-700 dark:text-neutral-300">Email</span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                    Email
+                  </span>
                   <input
                     type="email"
                     name="email"
@@ -162,7 +232,9 @@ export default function Contact() {
               </div>
 
               <label className="mt-4 flex flex-col gap-1.5">
-                <span className="font-geist text-sm font-medium text-slate-700 dark:text-neutral-300">Subject</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                  Subject
+                </span>
                 <input
                   type="text"
                   name="subject"
@@ -174,41 +246,52 @@ export default function Contact() {
               </label>
 
               <label className="mt-4 flex flex-col gap-1.5">
-                <span className="font-geist text-sm font-medium text-slate-700 dark:text-neutral-300">Message</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                  Message
+                </span>
                 <textarea
                   name="message"
                   required
                   rows={5}
                   value={form.message}
                   onChange={handleChange}
-                  placeholder="Write your message..."
+                  placeholder="Tell me about the idea, role, or problem..."
                   className={`${inputClasses} resize-y`}
                 />
               </label>
 
-              {feedback && (
+              {feedback ? (
                 <p
                   role="status"
-                  className={`mt-4 font-geist text-sm ${
-                    status === 'success'
-                      ? 'text-cyan-600 dark:text-cyan-400'
-                      : 'text-red-500 dark:text-red-400'
+                  aria-live="polite"
+                  className={`mt-4 text-sm ${
+                    status === 'success' ? 'text-accent' : 'text-red-500'
                   }`}
                 >
                   {feedback}
                 </p>
-              )}
+              ) : null}
 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 font-geist text-sm font-medium text-white shadow-lg shadow-cyan-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-cyan-500 dark:hover:bg-cyan-400"
+                className="group mt-6 flex w-full items-center justify-between rounded-xl bg-acid px-5 py-3.5 text-sm font-semibold text-black transition-all duration-300 hover:bg-acid/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {status === 'loading' ? 'Sending...' : 'Send Message'}
-                <Send size={15} />
+                <span>{status === 'loading' ? 'Sending...' : 'Send message'}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/10 transition-transform duration-300 group-hover:translate-x-0.5">
+                  {status === 'loading' ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <ArrowUpRight size={14} />
+                  )}
+                </span>
               </button>
+
+              <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                Or email me directly — I read everything.
+              </p>
             </form>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

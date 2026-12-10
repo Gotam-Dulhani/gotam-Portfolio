@@ -1,154 +1,313 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Download, Github, Linkedin, MapPin, Sparkles } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+} from 'lucide-react';
+import CountUp from './count-up';
+import LiveClock from './live-clock';
+import Magnetic from './magnetic';
+import { projectCount } from '../data/projects';
+import { skillCount } from '../data/skills';
+import { experienceCount } from '../data/experience';
 
-const roles = ['Software Engineer @ Astrik', 'AI/ML Developer', 'Full-Stack Builder', 'Problem Solver'];
+const NeuralCore = dynamic(() => import('./neural-core'), { ssr: false });
 
-function useTypewriter(words, { typeSpeed = 60, deleteSpeed = 35, delaySpeed = 1500 } = {}) {
+const roles = [
+  'Software Engineer @ Astrik',
+  'AI / ML Developer',
+  'Full-Stack Builder',
+  'Final-Year CS @ FAST',
+];
+
+function useTypewriter(words, { typeSpeed = 62, deleteSpeed = 32, delaySpeed = 1600 } = {}) {
   const [text, setText] = useState('');
+
   useEffect(() => {
-    if (!words?.length) return;
-    let wi = 0, ci = 0, del = false, t;
+    if (!words?.length) return undefined;
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let timer;
+
     const tick = () => {
-      const cur = words[wi];
-      if (!del) {
-        ci++; setText(cur.slice(0, ci));
-        if (ci === cur.length) { del = true; t = setTimeout(tick, delaySpeed); return; }
-        t = setTimeout(tick, typeSpeed);
+      const current = words[wordIndex];
+      if (!deleting) {
+        charIndex += 1;
+        setText(current.slice(0, charIndex));
+        if (charIndex === current.length) {
+          deleting = true;
+          timer = setTimeout(tick, delaySpeed);
+          return;
+        }
+        timer = setTimeout(tick, typeSpeed);
       } else {
-        ci--; setText(cur.slice(0, ci));
-        if (ci === 0) { del = false; wi = (wi + 1) % words.length; }
-        t = setTimeout(tick, deleteSpeed);
+        charIndex -= 1;
+        setText(current.slice(0, charIndex));
+        if (charIndex === 0) {
+          deleting = false;
+          wordIndex = (wordIndex + 1) % words.length;
+        }
+        timer = setTimeout(tick, deleteSpeed);
       }
     };
-    t = setTimeout(tick, 400);
-    return () => clearTimeout(t);
+
+    timer = setTimeout(tick, 450);
+    return () => clearTimeout(timer);
   }, [words, typeSpeed, deleteSpeed, delaySpeed]);
+
   return text;
 }
 
-function CountUp({ end, suffix = '', duration = 1600 }) {
-  const [val, setVal] = useState(0);
-  const [started, setStarted] = useState(false);
-  const ref = (node) => {
-    if (!node || started) return;
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setStarted(true); obs.disconnect(); }
-    }, { threshold: 0.4 });
-    obs.observe(node);
-  };
-
-  useEffect(() => {
-    if (!started) return;
-    let start;
-    let raf;
-    const step = (ts) => {
-      if (!start) start = ts;
-      const p = Math.min((ts - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.floor(eased * end));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [started, end, duration]);
-
-  return <span ref={ref}>{val}{suffix}</span>;
+function CircularBadge() {
+  return (
+    <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-line/15 bg-bg/80 backdrop-blur-md sm:h-32 sm:w-32">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-spin-slow">
+        <defs>
+          <path
+            id="hero-badge-circle"
+            d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+          />
+        </defs>
+        <text className="fill-muted font-mono text-[7px] uppercase tracking-[0.22em]">
+          <textPath href="#hero-badge-circle" startOffset="0">
+            Build · ship · learn · repeat ·
+          </textPath>
+        </text>
+      </svg>
+      <svg viewBox="0 0 24 24" className="h-7 w-7 text-accent" aria-hidden>
+        <path
+          d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+      </svg>
+    </div>
+  );
 }
 
 const stats = [
-  { end: 25, suffix: '+', label: 'Projects' },
-  { end: 1, suffix: '+', label: 'Years Exp' },
-  { end: 60, suffix: '+', label: 'Skills' },
+  { end: projectCount, suffix: '+', label: 'Projects built' },
+  { end: skillCount, suffix: '+', label: 'Technologies' },
+  { end: experienceCount, suffix: '', label: 'Roles & internships' },
 ];
 
 export default function Hero() {
   const typed = useTypewriter(roles);
 
   return (
-    <section id="top" className="relative min-h-screen overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
-      {/* animated background */}
+    <section id="top" className="relative overflow-hidden pb-10 pt-28 sm:pt-32 lg:min-h-svh">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.12),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.15),_transparent_45%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.12),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.12),_transparent_45%)]" />
-        <div className="orb-float absolute -top-20 -left-20 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl dark:bg-cyan-500/10" />
-        <div className="orb-float-alt absolute top-40 right-0 h-96 w-96 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/10" />
-        <div className="bg-grid absolute inset-0 opacity-60" />
+        <div className="bg-grid grid-fade absolute inset-0 opacity-80" />
+        <div className="absolute -right-32 -top-32 h-[34rem] w-[34rem] rounded-full bg-acid/10 blur-[120px]" />
+        <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-accent/10 blur-[110px]" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <div className="animate-fade-in-up inline-flex items-center gap-2 rounded-full border border-cyan-200/80 bg-white/70 px-4 py-1.5 font-geistmono text-xs text-cyan-700 shadow-sm backdrop-blur dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300" style={{ animationDelay: '0.1s' }}>
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500" />
-            </span>
-            Available for opportunities
-          </div>
-
-          <p className="animate-fade-in-up mt-6 font-geist text-base font-medium text-slate-600 dark:text-neutral-400 sm:text-lg" style={{ animationDelay: '0.2s' }}>
-            <Sparkles className="mr-1 inline-block h-4 w-4 text-cyan-500" /> Hey there, I&apos;m
-          </p>
-
-          <h1 className="animate-fade-in-up mt-2 font-geist text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-6xl md:text-7xl dark:text-white" style={{ animationDelay: '0.3s' }}>
-            Gotam{' '}
-            <span className="animate-gradient-text bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-400 bg-clip-text text-transparent">
-              Dulhani
-            </span>
-          </h1>
-
-          <p className="animate-fade-in-up mt-5 min-h-[2.2rem] font-geist text-xl font-semibold text-slate-700 sm:text-2xl dark:text-neutral-200" style={{ animationDelay: '0.4s' }}>
-            {typed}<span className="caret" />
-          </p>
-
-          <p className="animate-fade-in-up mt-5 max-w-2xl font-geist text-base leading-relaxed text-slate-600 sm:text-lg dark:text-neutral-400" style={{ animationDelay: '0.5s' }}>
-            Final-year Computer Science student at <span className="font-medium text-slate-800 dark:text-neutral-200">FAST-NUCES</span> and Software Engineer at <span className="font-medium text-slate-800 dark:text-neutral-200">Astrik</span>. I build intelligent, scalable web products and AI-powered applications that turn ideas into real impact.
-          </p>
-
-          <div className="animate-fade-in-up mt-8 flex flex-wrap items-center gap-4" style={{ animationDelay: '0.6s' }}>
-            <Link href="/projects" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-7 py-3.5 font-geist text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/30 dark:from-cyan-500 dark:to-blue-500">
-              Explore Projects
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link href="/resume.pdf" target="_blank" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-7 py-3.5 font-geist text-sm font-semibold text-slate-700 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-700 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-200 dark:hover:border-cyan-500/50 dark:hover:text-cyan-300">
-              <Download size={16} /> Download CV
-            </Link>
-          </div>
-
-          <div className="animate-fade-in-up mt-8 flex flex-wrap items-center gap-6" style={{ animationDelay: '0.7s' }}>
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-neutral-400">
-              <MapPin size={15} className="text-cyan-500" /> Karachi, Pakistan
+      <div className="container-x relative">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
+          <div>
+            <div
+              className="animate-fade-in-up inline-flex items-center gap-2.5 rounded-full border border-line/15 bg-surface/60 py-1.5 pl-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur"
+              style={{ animationDelay: '0.05s' }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="pulse-ring absolute inline-flex h-full w-full rounded-full bg-acid" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-acid" />
+              </span>
+              Open to collaborations · 2026
             </div>
-            <div className="flex items-center gap-2">
-              <a href="https://github.com/Gotam-Dulhani" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:text-cyan-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-400 dark:hover:border-cyan-500 dark:hover:text-cyan-400">
-                <Github size={18} />
-              </a>
-              <a href="https://www.linkedin.com/in/gotam-dulhani-47b35b289" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:text-cyan-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-400 dark:hover:border-cyan-500 dark:hover:text-cyan-400">
-                <Linkedin size={18} />
-              </a>
-            </div>
-          </div>
 
-          <div className="animate-fade-in-up mt-10 grid grid-cols-3 gap-3 max-w-md" style={{ animationDelay: '0.8s' }}>
-            {stats.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-3 text-center backdrop-blur transition-transform duration-300 hover:-translate-y-1 dark:border-neutral-800 dark:bg-neutral-900/50">
-                <div className="font-geist text-2xl font-bold text-slate-900 dark:text-white"><CountUp end={s.end} suffix={s.suffix} /></div>
-                <div className="font-geistmono text-[11px] uppercase tracking-wider text-slate-500 dark:text-neutral-500">{s.label}</div>
+            <h1
+              className="animate-fade-in-up mt-7 text-[clamp(3.5rem,8vw,6.9rem)] font-semibold leading-[0.86] tracking-tightest"
+              style={{ animationDelay: '0.12s' }}
+            >
+              <span className="block">Gotam</span>
+              <span className="mt-1 block font-display text-[1.04em] font-normal italic leading-[0.8] text-accent">
+                Dulhani
+              </span>
+            </h1>
+
+            <div
+              className="animate-fade-in-up mt-7 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:text-[11px]"
+              style={{ animationDelay: '0.2s' }}
+            >
+              <span className="h-px w-7 bg-accent/70" />
+              <span className="min-h-[1.2em]">{typed}</span>
+              <span className="caret" />
+            </div>
+
+            <p
+              className="animate-fade-in-up mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base"
+              style={{ animationDelay: '0.28s' }}
+            >
+              Software Engineer at{' '}
+              <span className="font-medium text-ink">Astrik</span> and a final-year Computer
+              Science student at{' '}
+              <span className="font-medium text-ink">FAST-NUCES</span>. I build AI-powered
+              products and full-stack platforms — from RAG pipelines to interfaces that feel
+              effortless.
+            </p>
+
+            <div
+              className="animate-fade-in-up mt-8 flex flex-wrap items-center gap-3"
+              style={{ animationDelay: '0.36s' }}
+            >
+              <Magnetic strength={10}>
+                <Link
+                  href="/projects"
+                  className="group inline-flex h-12 items-center gap-2 rounded-full bg-acid px-6 text-sm font-semibold text-black shadow-[0_0_0_1px_rgba(0,0,0,0.04)] transition-all duration-300 hover:bg-acid/90"
+                >
+                  View selected work
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </Magnetic>
+              <Magnetic strength={10}>
+                <Link
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-line/20 px-6 text-sm font-medium text-ink transition-colors duration-300 hover:border-accent/50 hover:text-accent"
+                >
+                  Download CV <Download size={15} />
+                </Link>
+              </Magnetic>
+            </div>
+
+            <div
+              className="animate-fade-in-up mt-9 flex flex-wrap items-center gap-x-6 gap-y-4"
+              style={{ animationDelay: '0.44s' }}
+            >
+              <div className="flex items-center gap-1.5">
+                <a
+                  href="https://github.com/Gotam-Dulhani"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line/15 text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:text-ink"
+                >
+                  <Github size={15} />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/gotam-dulhani-47b35b289"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line/15 text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:text-ink"
+                >
+                  <Linkedin size={15} />
+                </a>
+                <a
+                  href="mailto:ghotamdulhani123@gmail.com"
+                  aria-label="Email"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line/15 text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:text-ink"
+                >
+                  <Mail size={15} />
+                </a>
               </div>
-            ))}
+
+              <div className="h-5 w-px bg-line/15" />
+
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                <MapPin size={13} className="text-accent" /> Karachi, Pakistan
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-acid" /> Local{' '}
+                <LiveClock className="text-ink" />
+              </span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[440px] lg:ml-auto">
+            <div className="pointer-events-none absolute -inset-x-14 -inset-y-16 -z-10 opacity-70 sm:opacity-100">
+              <NeuralCore />
+            </div>
+
+            <div className="relative mx-auto w-[82%] max-w-[360px]">
+              <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
+                AI × Full-Stack
+              </span>
+
+              <span className="animate-float absolute -left-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                Python
+              </span>
+              <span className="animate-float-delayed absolute -right-8 top-[46%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                Next.js
+              </span>
+              <span className="animate-float absolute -left-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                LangGraph
+              </span>
+
+              <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
+                  <Image
+                    src="/gotam.jpg"
+                    alt="Gotam Dulhani"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 80vw, 360px"
+                    className="object-cover object-top grayscale-[35%] transition-all duration-700 hover:scale-[1.03] hover:grayscale-0"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-white">Gotam Dulhani</p>
+                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
+                        Karachi, PK · ’27
+                      </p>
+                    </div>
+                    <span className="mb-1 h-2 w-2 rounded-full bg-[#d6ff5c]" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="absolute -bottom-9 -right-2 z-20 sm:-right-6">
+                <CircularBadge />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="animate-fade-in-up relative mx-auto w-full max-w-[420px] lg:ml-auto" style={{ animationDelay: '0.35s' }}>
-          <div className="pulse-glow absolute -inset-6 -z-10 rounded-full bg-gradient-to-tr from-cyan-400/30 via-blue-400/20 to-blue-400/30 blur-3xl dark:from-cyan-500/20 dark:via-blue-500/10 dark:to-blue-500/20" />
-          <div className="float-y glow-card relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/80 p-3 shadow-2xl shadow-cyan-500/5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
-              <Image src="/gotam.jpg" alt="Gotam Dulhani" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]" />
+        <div
+          className="animate-fade-in-up mt-16 grid grid-cols-3 divide-x divide-line/10 border-y border-line/10"
+          style={{ animationDelay: '0.55s' }}
+        >
+          {stats.map((stat) => (
+            <div key={stat.label} className="px-3 py-5 sm:px-6 sm:py-6">
+              <p className="text-2xl font-semibold tracking-tight sm:text-4xl">
+                <CountUp end={stat.end} suffix={stat.suffix} />
+              </p>
+              <p className="mt-1 font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-muted sm:text-[10px]">
+                {stat.label}
+              </p>
             </div>
-          </div>
+          ))}
+        </div>
+
+        <div className="mt-6 flex items-center justify-between">
+          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
+            Portfolio / 2026
+          </p>
+          <span className="hidden items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-muted sm:inline-flex">
+            Scroll to explore
+            <span className="flex h-7 w-4 items-start justify-center rounded-full border border-line/20 p-1">
+              <span className="scroll-dot h-1 w-1 rounded-full bg-accent" />
+            </span>
+            <ArrowDown size={11} />
+          </span>
         </div>
       </div>
     </section>

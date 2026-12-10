@@ -25,7 +25,7 @@ export const projects = [
     type: 'Full-Stack Web App',
     description: 'Full-stack milestone-based course platform built with Next.js 14, Supabase, and Tailwind CSS. Features secure authentication, student portal for browsing and enrolling in courses, admin panel for managing courses and milestones, role-based access control, and responsive design.',
     stack: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL'],
-    image: '/chatbot_project.png',
+    image: '/milestone-course-platform.png',
     github: 'https://github.com/Gotam-Dulhani/milestone-course-platform',
     live: 'https://milestone-course-platform-three.vercel.app/',
   },
@@ -35,7 +35,7 @@ export const projects = [
     type: 'Full-Stack Web App',
     description: 'A full-stack premium dark luxury eCommerce platform built with Next.js 16, Firebase, and TailwindCSS. Features product listing with 148 seeded products, cart management, wishlist, multi-step checkout, gift cards, user authentication, admin panel, and order confirmation emails.',
     stack: ['Next.js 16', 'Firebase', 'TailwindCSS', 'TypeScript', 'EmailJS'],
-    image: '/cloth.jpeg',
+    image: '/shopnest_platform.png',
     github: 'https://github.com/Gotam-Dulhani/Ecommerce-fullstack-design',
     live: 'https://ecommerce-fullstack-design-omega-teal.vercel.app/',
   },
@@ -250,3 +250,25 @@ export const projects = [
     live: '',
   },
 ];
+
+export const projectCount = projects.length;
+
+export const featuredProjects = projects.slice(0, 6);
+
+export const projectCategories = ['All', 'AI & ML', 'Full-Stack', 'Web', 'Games', 'Systems'];
+
+export function getProjectCategory(project) {
+  const type = project.type.toLowerCase();
+  if (type.includes('game')) return 'Games';
+  if (type.includes('system')) return 'Systems';
+  if (
+    type.includes('ai') ||
+    type.includes('ml') ||
+    type.includes('nlp') ||
+    type.includes('vision')
+  ) {
+    return 'AI & ML';
+  }
+  if (type.includes('full-stack')) return 'Full-Stack';
+  return 'Web';
+}

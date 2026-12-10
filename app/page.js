@@ -1,5 +1,6 @@
 import Navbar from './components/navbar';
 import Hero from './components/hero';
+import TechMarquee from './components/tech-marquee';
 import About from './components/about';
 import Skills from './components/skills';
 import Experience from './components/experience';
@@ -18,6 +19,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <TechMarquee />
         <About />
         <Skills />
         <Experience />

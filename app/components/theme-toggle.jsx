@@ -3,7 +3,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from './theme-provider';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ className = '' }) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -11,10 +11,11 @@ export default function ThemeToggle() {
     <button
       type="button"
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       onClick={toggleTheme}
-      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors duration-200 hover:border-cyan-400 hover:text-cyan-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-cyan-500 dark:hover:text-cyan-400"
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/15 text-muted transition-all duration-300 hover:border-accent/40 hover:text-ink ${className}`}
     >
-      {isDark ? <Sun size={18} /> : <Moon size={18} />}
+      {isDark ? <Sun size={15} /> : <Moon size={15} />}
     </button>
   );
 }

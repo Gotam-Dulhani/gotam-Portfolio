@@ -2,24 +2,26 @@
 
 import Reveal from './reveal';
 
-export default function SectionHeading({ index, label, title, subtitle }) {
+export default function SectionHeading({
+  index,
+  label,
+  title,
+  subtitle,
+  className = 'mb-12 md:mb-16',
+}) {
   return (
-    <Reveal>
-      <div className="mb-12">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 font-geistmono text-xs font-medium text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300">
-          <span>{String(index).padStart(2, '0')}</span>
-          <span className="h-1 w-1 rounded-full bg-cyan-400" />
-          <span className="uppercase tracking-wider">{label}</span>
-        </div>
-        <h2 className="font-geist text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl dark:text-neutral-100">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="mt-3 max-w-2xl font-geist text-base leading-relaxed text-slate-600 dark:text-neutral-400">
-            {subtitle}
-          </p>
-        )}
+    <Reveal className={className}>
+      <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-ultra text-muted sm:text-[11px]">
+        <span className="text-accent">({String(index).padStart(2, '0')})</span>
+        <span className="h-px w-8 bg-line/20" />
+        <span>{label}</span>
       </div>
+      <h2 className="mt-4 max-w-4xl text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1.02] tracking-tightest">
+        {title}
+      </h2>
+      {subtitle ? (
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">{subtitle}</p>
+      ) : null}
     </Reveal>
   );
 }
