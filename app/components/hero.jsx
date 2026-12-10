@@ -254,7 +254,7 @@ export default function Hero() {
               <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
                   <Image
-                    src="/gotam.jpg"
+                    src="/gotam.png"
                     alt="Gotam Dulhani"
                     fill
                     priority

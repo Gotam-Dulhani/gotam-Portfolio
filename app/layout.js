@@ -87,7 +87,7 @@ const personSchema = {
   '@type': 'Person',
   name: 'Gotam Dulhani',
   url: 'https://gotamdulhani.vercel.app',
-  image: 'https://gotamdulhani.vercel.app/gotam.jpg',
+  image: 'https://gotamdulhani.vercel.app/gotam.png',
   jobTitle: 'Software Engineer',
   description:
     'Software Engineer at Astrik and final-year Computer Science student at FAST-NUCES, building AI-powered products and full-stack platforms.',
