@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import LiveClock from './live-clock';
 
-const EMAIL = 'ghotamdulhani123@gmail.com';
+const EMAIL = 'gotamdulhani272@gmail.com';
 
 const socials = [
   {

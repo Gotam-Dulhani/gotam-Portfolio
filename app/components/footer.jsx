@@ -17,7 +17,7 @@ const socialLinks = [
     href: 'https://www.linkedin.com/in/gotam-dulhani-47b35b289',
     icon: Linkedin,
   },
-  { label: 'Email', href: 'mailto:ghotamdulhani123@gmail.com', icon: Mail },
+  { label: 'Email', href: 'mailto:gotamdulhani272@gmail.com', icon: Mail },
 ];
 
 export default function Footer() {

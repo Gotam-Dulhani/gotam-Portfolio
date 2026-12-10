@@ -20,7 +20,7 @@ export const experiences = [
     current: true,
   },
   {
-    role: 'Software Development Intern',
+    role: 'Software Engineer Intern',
     company: 'Astrik',
     period: 'Jul 2026 — Oct 2026',
     location: 'Karachi, PK',

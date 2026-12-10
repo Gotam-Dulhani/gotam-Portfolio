@@ -211,7 +211,7 @@ export default function Hero() {
                   <Linkedin size={15} />
                 </a>
                 <a
-                  href="mailto:ghotamdulhani123@gmail.com"
+                  href="mailto:gotamdulhani272@gmail.com"
                   aria-label="Email"
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-line/15 text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:text-ink"
                 >

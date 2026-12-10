@@ -168,7 +168,7 @@ export default function Navbar() {
                     <Linkedin size={16} />
                   </Link>
                   <Link
-                    href="mailto:ghotamdulhani123@gmail.com"
+                    href="mailto:gotamdulhani272@gmail.com"
                     aria-label="Email"
                     className="flex h-10 w-10 items-center justify-center rounded-full border border-line/15 text-muted"
                   >

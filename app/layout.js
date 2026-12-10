@@ -91,7 +91,7 @@ const personSchema = {
   jobTitle: 'Software Engineer',
   description:
     'Software Engineer at Astrik and final-year Computer Science student at FAST-NUCES, building AI-powered products and full-stack platforms.',
-  email: 'mailto:ghotamdulhani123@gmail.com',
+  email: 'mailto:gotamdulhani272@gmail.com',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Karachi',
