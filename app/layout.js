@@ -3,6 +3,7 @@ import './globals.css';
 import ThemeProvider from './components/theme-provider';
 import SmoothScroll from './components/smooth-scroll';
 import Cursor from './components/cursor';
+import PortfolioChat from './components/portfolio-chat';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -127,6 +128,7 @@ export default function RootLayout({ children }) {
           <SmoothScroll />
           <Cursor />
           {children}
+          <PortfolioChat />
         </ThemeProvider>
       </body>
     </html>

@@ -264,9 +264,8 @@ export default function Hero() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                   <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
                     <div>
-                      <p className="text-sm font-medium text-white">Gotam Dulhani</p>
-                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
-                        Karachi, PK · ’27
+                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
+                        Karachi, PK
                       </p>
                     </div>
                     <span className="mb-1 h-2 w-2 rounded-full bg-[#d6ff5c]" />
