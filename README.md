@@ -2,8 +2,7 @@
 
 Personal portfolio of **Gotam Dulhani**, a Software Engineer at Astrik and final-year Computer Science student at FAST-NUCES, Karachi. The site showcases his work across full-stack engineering, AI/ML, and product-focused development.
 
-**Live site:** [gotam-portfolio.vercel.app](https://gotam-portfolio.vercel.app)  
-**Projects archive:** [gotam-portfolio.vercel.app/projects](https://gotam-portfolio.vercel.app/projects)
+**Live site:** [gotam-portfolio.vercel.app](https://gotam-portfolio.vercel.app) · **Projects archive:** [gotam-portfolio.vercel.app/projects](https://gotam-portfolio.vercel.app/projects)
 
 [GitHub](https://github.com/Gotam-Dulhani) · [LinkedIn](https://www.linkedin.com/in/gotam-dulhani-47b35b289) · [Email](mailto:gotamdulhani272@gmail.com)
 
