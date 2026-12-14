@@ -120,9 +120,6 @@ export default function Footer() {
           <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
             © {new Date().getFullYear()} Gotam Dulhani · All rights reserved
           </p>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-            Built with Next.js, Three.js &amp; too much chai.
-          </p>
           <a
             href="#top"
             className="group inline-flex items-center gap-2 self-start rounded-full border border-line/15 px-3.5 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent/40 hover:text-ink sm:self-auto"
