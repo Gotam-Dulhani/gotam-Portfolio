@@ -244,8 +244,11 @@ export default function Hero() {
               <span className="animate-float absolute -left-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
                 Python
               </span>
-              <span className="animate-float-delayed absolute -right-8 top-[46%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                Next.js
+              <span className="animate-float-delayed absolute -right-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                React.js
+              </span>
+              <span className="animate-float absolute -right-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                .NET
               </span>
               <span className="animate-float absolute -left-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
                 LangGraph
@@ -259,17 +262,11 @@ export default function Hero() {
                     fill
                     priority
                     sizes="(max-width: 1024px) 80vw, 360px"
-                    className="object-cover object-top grayscale-[35%] transition-all duration-700 hover:scale-[1.03] hover:grayscale-0"
+                    className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
-                    <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
-                        Karachi, PK
-                      </p>
-                    </div>
-                    <span className="mb-1 h-2 w-2 rounded-full bg-[#d6ff5c]" />
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+
                 </div>
               </div>
 
