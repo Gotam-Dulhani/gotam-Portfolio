@@ -104,9 +104,29 @@ const stats = [
 
 export default function Hero() {
   const typed = useTypewriter(roles);
+  const [portraitRevealed, setPortraitRevealed] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const reveal = () => setPortraitRevealed(true);
+
+    if (window.__gdIntroPending) {
+      window.addEventListener('gd:intro-reveal', reveal);
+      return () => window.removeEventListener('gd:intro-reveal', reveal);
+    }
+
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(reveal);
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('gd:intro-reveal', reveal);
+    };
+  }, []);
 
   return (
-    <section id="top" className="relative overflow-hidden pb-10 pt-28 sm:pt-32 lg:min-h-svh">
+    <section id="top" className="relative overflow-hidden pb-10 pt-28 sm:pt-32 md:min-h-svh">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-grid grid-fade absolute inset-0 opacity-80" />
         <div className="absolute -right-32 -top-32 h-[34rem] w-[34rem] rounded-full bg-acid/10 blur-[120px]" />
@@ -115,7 +135,7 @@ export default function Hero() {
       </div>
 
       <div className="container-x relative">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
+        <div className="grid items-center gap-14 md:grid-cols-[1.05fr_0.95fr] md:gap-6 lg:gap-8">
           <div>
             <div
               className="animate-fade-in-up inline-flex items-center gap-2.5 rounded-full border border-line/15 bg-surface/60 py-1.5 pl-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur"
@@ -231,12 +251,16 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[440px] lg:ml-auto">
+          <div className="relative order-first mx-auto w-full max-w-[440px] md:order-none md:ml-auto">
             <div className="pointer-events-none absolute -inset-x-14 -inset-y-16 -z-10 opacity-70 sm:opacity-100">
               <NeuralCore />
             </div>
 
-            <div className="relative mx-auto w-[82%] max-w-[360px]">
+            <div
+              className={`hero-portrait-stage relative mx-auto w-[64%] max-w-[290px] sm:w-[76%] sm:max-w-[330px] lg:w-[82%] lg:max-w-[360px] ${
+                portraitRevealed ? 'is-revealed' : ''
+              }`}
+            >
               <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
                 AI × Full-Stack
               </span>
@@ -256,21 +280,23 @@ export default function Hero() {
 
               <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
-                  <Image
-                    src="/gotam.png"
-                    alt="Gotam Dulhani"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 80vw, 360px"
-                    className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
-                  />
+                  <div className="hero-portrait-photo absolute inset-0">
+                    <Image
+                      src="/Gotam.jpeg"
+                      alt="Gotam Dulhani"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 80vw, 360px"
+                      className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
                   <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
 
                 </div>
               </div>
 
-              <div className="absolute -bottom-9 -right-2 z-20 sm:-right-6">
+              <div className="hero-badge-pop absolute -bottom-9 -right-2 z-20 sm:-right-6">
                 <CircularBadge />
               </div>
             </div>

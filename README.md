@@ -139,7 +139,7 @@ app/
 ├─ page.js                    # Home page
 └─ globals.css                # Theme tokens and global styles
 public/
-├─ gotam.png                  # Profile image
+├─ Gotam.jpeg                 # Profile image
 ├─ resume.pdf                 # CV download
 └─ Gotam-CV.pdf               # CV alternate filename
 ```

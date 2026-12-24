@@ -25,9 +25,12 @@ export default function IntroLoader() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (seen || reduced) {
+      window.__gdIntroPending = false;
       setPhase('done');
       return;
     }
+
+    window.__gdIntroPending = true;
 
     try {
       window.sessionStorage.setItem(SESSION_KEY, '1');
@@ -57,11 +60,14 @@ export default function IntroLoader() {
       cancelAnimationFrame(raf);
       clearTimeout(exitTimer);
       document.body.style.overflow = '';
+      window.__gdIntroPending = false;
     };
   }, []);
 
   useEffect(() => {
     if (phase !== 'exit') return;
+    window.__gdIntroPending = false;
+    window.dispatchEvent(new Event('gd:intro-reveal'));
     const timer = window.setTimeout(() => {
       setPhase('done');
       document.body.style.overflow = '';
