@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -34,6 +34,10 @@ function useTypewriter(words, { typeSpeed = 62, deleteSpeed = 32, delaySpeed = 1
 
   useEffect(() => {
     if (!words?.length) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setText(words[0]);
+      return undefined;
+    }
     let wordIndex = 0;
     let charIndex = 0;
     let deleting = false;
@@ -68,9 +72,20 @@ function useTypewriter(words, { typeSpeed = 62, deleteSpeed = 32, delaySpeed = 1
   return text;
 }
 
+// Isolated so the typewriter re-renders only its own span, never the whole hero.
+function Typewriter({ words }) {
+  const text = useTypewriter(words);
+  return (
+    <>
+      <span className="min-h-[1.2em]">{text}</span>
+      <span className="caret" />
+    </>
+  );
+}
+
 function CircularBadge() {
   return (
-    <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-line/15 bg-bg/80 backdrop-blur-md sm:h-32 sm:w-32">
+    <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-line/15 bg-surface sm:h-32 sm:w-32">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-spin-slow">
         <defs>
           <path
@@ -103,8 +118,16 @@ const stats = [
 ];
 
 export default function Hero() {
-  const typed = useTypewriter(roles);
   const [portraitRevealed, setPortraitRevealed] = useState(false);
+  const tiltFrame = useRef(0);
+  const tiltScene = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (tiltFrame.current) cancelAnimationFrame(tiltFrame.current);
+    },
+    []
+  );
 
   useEffect(() => {
     let frame = 0;
@@ -126,19 +149,27 @@ export default function Hero() {
   }, []);
 
   const handlePortraitMove = (event) => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || tiltFrame.current) return;
     const el = event.currentTarget;
     const rect = el.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--ry', `${(nx * 6).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${(-ny * 5).toFixed(2)}deg`);
-    el.style.setProperty('--gx', `${((nx + 0.5) * 100).toFixed(1)}%`);
-    el.style.setProperty('--gy', `${((ny + 0.5) * 100).toFixed(1)}%`);
+    tiltFrame.current = requestAnimationFrame(() => {
+      tiltFrame.current = 0;
+      el.style.setProperty('--ry', `${(nx * 6).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${(-ny * 5).toFixed(2)}deg`);
+      el.style.setProperty('--gx', `${((nx + 0.5) * 100).toFixed(1)}%`);
+      el.style.setProperty('--gy', `${((ny + 0.5) * 100).toFixed(1)}%`);
+    });
   };
 
-  const handlePortraitLeave = (event) => {
-    const el = event.currentTarget;
+  const handlePortraitLeave = () => {
+    const el = tiltScene.current;
+    if (!el) return;
+    if (tiltFrame.current) {
+      cancelAnimationFrame(tiltFrame.current);
+      tiltFrame.current = 0;
+    }
     el.style.setProperty('--ry', '0deg');
     el.style.setProperty('--rx', '0deg');
     el.style.setProperty('--gx', '50%');
@@ -149,8 +180,8 @@ export default function Hero() {
     <section id="top" className="relative overflow-hidden pb-10 pt-28 sm:pt-32 md:min-h-svh">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-grid grid-fade absolute inset-0 opacity-80" />
-        <div className="absolute -right-32 -top-32 h-[34rem] w-[34rem] rounded-full bg-acid/10 blur-[120px]" />
-        <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-accent/10 blur-[110px]" />
+        <div className="absolute -right-40 -top-40 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.13),transparent_65%)]" />
+        <div className="absolute -bottom-28 -left-28 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.11),transparent_65%)]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
@@ -158,7 +189,7 @@ export default function Hero() {
         <div className="grid items-center gap-14 md:grid-cols-[1.05fr_0.95fr] md:gap-6 lg:gap-8">
           <div>
             <div
-              className="animate-fade-in-up inline-flex items-center gap-2.5 rounded-full border border-line/15 bg-surface/60 py-1.5 pl-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted backdrop-blur"
+              className="animate-fade-in-up inline-flex items-center gap-2.5 rounded-full border border-line/15 bg-surface py-1.5 pl-2.5 pr-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted"
               style={{ animationDelay: '0.05s' }}
             >
               <span className="relative flex h-2 w-2">
@@ -183,8 +214,7 @@ export default function Hero() {
               style={{ animationDelay: '0.2s' }}
             >
               <span className="h-px w-7 bg-accent/70" />
-              <span className="min-h-[1.2em]">{typed}</span>
-              <span className="caret" />
+              <Typewriter words={roles} />
             </div>
 
             <p
@@ -272,6 +302,7 @@ export default function Hero() {
           </div>
 
           <div
+            ref={tiltScene}
             className="hero-portrait-scene relative order-first mx-auto w-full max-w-[440px] md:order-none md:ml-auto"
             onPointerMove={handlePortraitMove}
             onPointerLeave={handlePortraitLeave}
@@ -294,7 +325,7 @@ export default function Hero() {
                   className="hero-chip absolute -left-6 top-[20%] z-20 hidden sm:block"
                   style={{ '--d': '2.55s', '--chip-x': '-24px' }}
                 >
-                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-surface px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm">
                     Python
                   </span>
                 </span>
@@ -302,7 +333,7 @@ export default function Hero() {
                   className="hero-chip absolute -right-6 top-[20%] z-20 hidden sm:block"
                   style={{ '--d': '2.7s', '--chip-x': '24px' }}
                 >
-                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-surface px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm">
                     React.js
                   </span>
                 </span>
@@ -310,7 +341,7 @@ export default function Hero() {
                   className="hero-chip absolute -right-10 bottom-[24%] z-20 hidden sm:block"
                   style={{ '--d': '2.85s', '--chip-x': '24px' }}
                 >
-                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-surface px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm">
                     .NET
                   </span>
                 </span>
@@ -318,7 +349,7 @@ export default function Hero() {
                   className="hero-chip absolute -left-10 bottom-[24%] z-20 hidden sm:block"
                   style={{ '--d': '3s', '--chip-x': '-24px' }}
                 >
-                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-surface px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm">
                     LangGraph
                   </span>
                 </span>
@@ -350,8 +381,8 @@ export default function Hero() {
                       <div className="relative h-full overflow-hidden rounded-[999px_999px_30px_30px] border border-acid/25 bg-surface p-2 shadow-2xl shadow-black/10">
                         <div className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[999px_999px_24px_24px] bg-[#0b0c08]">
                           <div className="bg-grid absolute inset-0 opacity-70" />
-                          <div className="absolute -top-12 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-acid/20 blur-3xl" />
-                          <div className="absolute -bottom-14 right-0 h-40 w-40 rounded-full bg-accent/15 blur-3xl" />
+                          <div className="absolute -top-20 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.22),transparent_65%)]" />
+                          <div className="absolute -bottom-20 right-0 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.16),transparent_65%)]" />
                           <span className="relative font-mono text-[8px] uppercase tracking-[0.3em] text-white/40">
                             Gotam Dulhani
                           </span>

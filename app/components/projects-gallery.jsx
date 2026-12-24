@@ -46,7 +46,7 @@ export default function ProjectsGallery() {
 
   return (
     <div>
-      <div className="sticky top-[71px] z-30 -mx-1 mb-8 border-y border-line/10 bg-bg/85 px-1 py-3 backdrop-blur-xl">
+      <div className="sticky top-[71px] z-30 -mx-1 mb-8 border-y border-line/10 bg-bg/95 px-1 py-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
             {projectCategories.map((category) => (

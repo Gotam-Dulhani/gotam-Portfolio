@@ -24,7 +24,7 @@ export default function NeuralCore({ className = '' }) {
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: false,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -37,7 +37,8 @@ export default function NeuralCore({ className = '' }) {
     camera.position.set(0, 0, 6.7);
 
     renderer.setClearAlpha(0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Capping DPR keeps the pixel count reasonable on retina / 4K displays.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     mount.appendChild(renderer.domElement);
     Object.assign(renderer.domElement.style, {
       width: '100%',
@@ -48,7 +49,7 @@ export default function NeuralCore({ className = '' }) {
     const group = new THREE.Group();
     scene.add(group);
 
-    const COUNT = 1400;
+    const COUNT = 900;
     const RADIUS = 2.15;
     const positions = new Float32Array(COUNT * 3);
 
@@ -66,16 +67,16 @@ export default function NeuralCore({ className = '' }) {
     pointGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const spriteCanvas = document.createElement('canvas');
-    spriteCanvas.width = 64;
-    spriteCanvas.height = 64;
+    spriteCanvas.width = 32;
+    spriteCanvas.height = 32;
     const context = spriteCanvas.getContext('2d');
     if (context) {
-      const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+      const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
       gradient.addColorStop(0, 'rgba(255,255,255,1)');
       gradient.addColorStop(0.35, 'rgba(255,255,255,0.75)');
       gradient.addColorStop(1, 'rgba(255,255,255,0)');
       context.fillStyle = gradient;
-      context.fillRect(0, 0, 64, 64);
+      context.fillRect(0, 0, 32, 32);
     }
     const sprite = new THREE.CanvasTexture(spriteCanvas);
     sprite.colorSpace = THREE.SRGBColorSpace;
@@ -96,7 +97,7 @@ export default function NeuralCore({ className = '' }) {
     group.add(points);
 
     const linePositions = [];
-    for (let i = 0; i < 420; i += 1) {
+    for (let i = 0; i < 240; i += 1) {
       const a = Math.floor(Math.random() * COUNT);
       const b = Math.floor(Math.random() * COUNT);
       if (a === b) continue;
@@ -132,7 +133,7 @@ export default function NeuralCore({ className = '' }) {
       transparent: true,
       opacity: 0.055,
     });
-    const wireGeometry = new THREE.IcosahedronGeometry(1.45, 2);
+    const wireGeometry = new THREE.IcosahedronGeometry(1.45, 1);
     const wire = new THREE.Mesh(wireGeometry, wireMaterial);
     group.add(wire);
 
@@ -141,7 +142,7 @@ export default function NeuralCore({ className = '' }) {
       transparent: true,
       opacity: 0.3,
     });
-    const ringGeometry = new THREE.TorusGeometry(2.62, 0.0045, 6, 220);
+    const ringGeometry = new THREE.TorusGeometry(2.62, 0.0045, 4, 128);
     const ring = new THREE.Mesh(ringGeometry, ringMaterial);
     ring.rotation.x = 1.18;
     ring.rotation.y = 0.25;
@@ -205,48 +206,76 @@ export default function NeuralCore({ className = '' }) {
     });
 
     let visible = true;
+    let pageVisible = !document.hidden;
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        if (visible) start();
+        else stop();
       },
       { threshold: 0.05 }
     );
     visibilityObserver.observe(mount);
 
     const clock = new THREE.Clock();
+    let elapsed = 0;
     let raf = 0;
 
+    const shouldRun = () => !reduced && visible && pageVisible;
+
+    const stop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
     const tick = () => {
-      const elapsed = clock.getElapsedTime();
+      raf = 0;
+      if (!shouldRun()) return;
+
+      elapsed += Math.min(clock.getDelta(), 0.05);
       currentX += (targetX - currentX) * 0.045;
       currentY += (targetY - currentY) * 0.045;
 
-      if (visible) {
-        group.rotation.y = elapsed * 0.14 + currentX * 0.45;
-        group.rotation.x = currentY * 0.26 + Math.sin(elapsed * 0.35) * 0.05;
-        points.rotation.y = -elapsed * 0.035;
-        wire.rotation.y = elapsed * 0.08;
-        wire.rotation.x = Math.sin(elapsed * 0.2) * 0.18;
-        ring.rotation.z = elapsed * 0.04;
-        pointMaterial.size = basePointSize + Math.sin(elapsed * 1.4) * 0.008;
-        renderer.render(scene, camera);
-      }
+      group.rotation.y = elapsed * 0.14 + currentX * 0.45;
+      group.rotation.x = currentY * 0.26 + Math.sin(elapsed * 0.35) * 0.05;
+      points.rotation.y = -elapsed * 0.035;
+      wire.rotation.y = elapsed * 0.08;
+      wire.rotation.x = Math.sin(elapsed * 0.2) * 0.18;
+      ring.rotation.z = elapsed * 0.04;
+      pointMaterial.size = basePointSize + Math.sin(elapsed * 1.4) * 0.008;
+      renderer.render(scene, camera);
 
       raf = requestAnimationFrame(tick);
     };
 
+    const start = () => {
+      if (raf || !shouldRun()) return;
+      clock.getDelta();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onPageVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) start();
+      else stop();
+    };
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onPageVisibility);
 
     if (reduced) {
       group.rotation.y = 0.35;
       renderer.render(scene, camera);
     } else {
-      tick();
+      start();
     }
 
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onPageVisibility);
       resizeObserver.disconnect();
       themeObserver.disconnect();
       visibilityObserver.disconnect();

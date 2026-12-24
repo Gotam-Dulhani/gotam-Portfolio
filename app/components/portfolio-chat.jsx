@@ -340,11 +340,11 @@ export default function PortfolioChat() {
           role="dialog"
           aria-labelledby="portfolio-chat-title"
           data-lenis-prevent
-          className="animate-panel-in fixed bottom-24 right-4 z-[80] flex h-[min(72dvh,560px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[28px] border border-line/15 bg-bg/95 shadow-[0_28px_90px_-24px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:bottom-28 sm:right-7"
+          className="animate-panel-in fixed bottom-24 right-4 z-[80] flex h-[min(72dvh,560px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[28px] border border-line/15 bg-bg shadow-[0_28px_90px_-24px_rgba(0,0,0,0.45)] sm:bottom-28 sm:right-7"
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-acid/10 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.1),transparent_65%)]"
           />
 
           <header className="relative flex items-center justify-between border-b border-line/10 bg-surface/70 px-4 py-3.5">

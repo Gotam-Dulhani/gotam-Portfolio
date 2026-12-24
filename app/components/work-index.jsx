@@ -2,39 +2,73 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { getProjectCategory } from '../data/projects';
 
 export default function WorkIndex({ projects }) {
   const wrapRef = useRef(null);
+  const previewRef = useRef(null);
+  const frameRef = useRef(0);
+  const pendingRef = useRef(null);
   const [active, setActive] = useState(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [tilt, setTilt] = useState(0);
 
-  function updatePosition(event) {
-    const rect = wrapRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const rawX = event.clientX - rect.left;
-    const viewportX = Math.max(177, Math.min(window.innerWidth - 177, event.clientX));
-    const viewportY = Math.max(122, Math.min(window.innerHeight - 122, event.clientY));
-    setPosition({
-      x: Math.max(170, Math.min(rect.width - 170, viewportX - rect.left)),
-      y: Math.max(130, Math.min(rect.height - 130, viewportY - rect.top)),
+  useEffect(
+    () => () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    },
+    []
+  );
+
+  function applyPreview(clientX, clientY) {
+    const wrap = wrapRef.current;
+    const preview = previewRef.current;
+    if (!wrap || !preview) return;
+    const rect = wrap.getBoundingClientRect();
+    if (!rect.width) return;
+    const rawX = clientX - rect.left;
+    const viewportX = Math.max(177, Math.min(window.innerWidth - 177, clientX));
+    const viewportY = Math.max(122, Math.min(window.innerHeight - 122, clientY));
+    const x = Math.max(170, Math.min(rect.width - 170, viewportX - rect.left));
+    const y = Math.max(130, Math.min(rect.height - 130, viewportY - rect.top));
+    const tilt = ((rawX / rect.width) - 0.5) * 5;
+    preview.style.left = `${x}px`;
+    preview.style.top = `${y}px`;
+    preview.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg)`;
+  }
+
+  // Throttle cursor-following writes to one per animation frame.
+  function schedulePreview(clientX, clientY) {
+    pendingRef.current = { clientX, clientY };
+    if (frameRef.current) return;
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = 0;
+      const point = pendingRef.current;
+      if (point) applyPreview(point.clientX, point.clientY);
     });
-    setTilt(((rawX / rect.width) - 0.5) * 5);
   }
 
   function handleEnter(index, event) {
     setActive(index);
-    if (event) updatePosition(event);
+    if (event) {
+      applyPreview(event.clientX, event.clientY);
+      pendingRef.current = { clientX: event.clientX, clientY: event.clientY };
+    }
+  }
+
+  function handleFocus(index) {
+    setActive(index);
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    applyPreview(rect.left + rect.width / 2, rect.top + rect.height / 2);
   }
 
   return (
     <div
       ref={wrapRef}
       className="relative mt-4"
-      onMouseMove={updatePosition}
+      onMouseMove={(event) => schedulePreview(event.clientX, event.clientY)}
       onMouseLeave={() => setActive(null)}
     >
       <div className="border-b border-line/10" />
@@ -44,18 +78,7 @@ export default function WorkIndex({ projects }) {
           key={project.id}
           href={`/projects#${project.id}`}
           onMouseEnter={(event) => handleEnter(index, event)}
-          onFocus={() => {
-            setActive(index);
-            const rect = wrapRef.current?.getBoundingClientRect();
-            if (rect) {
-              const targetX = window.innerWidth / 2 - rect.left;
-              const targetY = window.innerHeight / 2 - rect.top;
-              setPosition({
-                x: Math.max(170, Math.min(rect.width - 170, targetX)),
-                y: Math.max(130, Math.min(rect.height - 130, targetY)),
-              });
-            }
-          }}
+          onFocus={() => handleFocus(index)}
           onBlur={() => setActive(null)}
           aria-label={`${project.name} — view project`}
           className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-line/10 py-6 sm:gap-6 sm:py-8"
@@ -97,14 +120,10 @@ export default function WorkIndex({ projects }) {
       ))}
 
       <div
+        ref={previewRef}
         aria-hidden
-        className="work-preview pointer-events-none absolute z-30 hidden lg:block"
-        style={{
-          left: position.x,
-          top: position.y,
-          transform: `translate(-50%, -50%) rotate(${tilt}deg)`,
-          opacity: active !== null ? 1 : 0,
-        }}
+        className="work-preview pointer-events-none absolute left-0 top-0 z-30 hidden lg:block"
+        style={{ opacity: active !== null ? 1 : 0 }}
       >
         <div
           key={active ?? 'empty'}
@@ -120,7 +139,7 @@ export default function WorkIndex({ projects }) {
                 className="object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-white backdrop-blur">
+              <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-white">
                 {getProjectCategory(projects[active])}
               </span>
             </>

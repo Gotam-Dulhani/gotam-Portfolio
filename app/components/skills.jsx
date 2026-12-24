@@ -14,7 +14,7 @@ function SkillCard({ group, index, spaced = true }) {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-acid/0 blur-2xl transition-colors duration-500 group-hover:bg-acid/10"
+        className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.1),transparent_65%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
       <div className="relative flex items-start justify-between gap-4">
         <div>

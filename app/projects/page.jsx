@@ -21,7 +21,7 @@ export default function ProjectsPage() {
         <section className="relative overflow-hidden pb-10 pt-12 sm:pt-16">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
             <div className="bg-grid grid-fade absolute inset-0 opacity-50" />
-            <div className="absolute -right-32 top-0 h-96 w-96 rounded-full bg-acid/10 blur-[120px]" />
+            <div className="absolute -right-32 top-0 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.11),transparent_65%)]" />
           </div>
 
           <div className="container-x">

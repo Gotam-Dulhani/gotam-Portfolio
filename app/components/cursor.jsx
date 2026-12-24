@@ -9,9 +9,9 @@ export default function Cursor() {
   useEffect(() => {
     const dot = dotRef.current;
     const ring = ringRef.current;
-    if (!dot || !ring) return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!dot || !ring) return undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     document.documentElement.classList.add('has-cursor');
 
@@ -20,40 +20,67 @@ export default function Cursor() {
     let ringX = mouseX;
     let ringY = mouseY;
     let raf = 0;
+    let hovered = false;
+    let shown = false;
+
+    const render = () => {
+      raf = 0;
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.18;
+      ringY += dy * 0.18;
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        raf = requestAnimationFrame(render);
+      } else {
+        ringX = mouseX;
+        ringY = mouseY;
+      }
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(render);
+    };
 
     const onMove = (event) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
-      dot.style.opacity = '1';
-      ring.style.opacity = '1';
+      if (!shown) {
+        shown = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        dot.style.opacity = '1';
+        ring.style.opacity = '1';
+      }
+      kick();
     };
 
     const onOver = (event) => {
       const target = event.target.closest('a, button, [role="button"], [data-cursor="hover"]');
-      ring.classList.toggle('is-hover', Boolean(target));
+      const next = Boolean(target);
+      if (next !== hovered) {
+        hovered = next;
+        ring.classList.toggle('is-hover', next);
+      }
     };
 
     const onLeave = () => {
+      shown = false;
       dot.style.opacity = '0';
       ring.style.opacity = '0';
-      ring.classList.remove('is-hover');
-    };
-
-    const loop = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      raf = requestAnimationFrame(loop);
+      if (hovered) {
+        hovered = false;
+        ring.classList.remove('is-hover');
+      }
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerover', onOver, { passive: true });
     document.documentElement.addEventListener('mouseleave', onLeave);
-    raf = requestAnimationFrame(loop);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       document.documentElement.classList.remove('has-cursor');
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerover', onOver);

@@ -22,10 +22,25 @@ export default function Navbar() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
+    let raf = 0;
+    let last = null;
+    const update = () => {
+      raf = 0;
+      const next = window.scrollY > 16;
+      if (next !== last) {
+        last = next;
+        setScrolled(next);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -43,9 +58,9 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`border-b transition-all duration-500 ${
+        className={`border-b transition-colors duration-300 ${
           scrolled || open
-            ? 'border-line/10 bg-bg/80 backdrop-blur-xl'
+            ? 'border-line/10 bg-bg/95'
             : 'border-transparent bg-transparent'
         }`}
       >

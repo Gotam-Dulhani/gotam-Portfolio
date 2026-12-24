@@ -45,7 +45,7 @@ export default function Education() {
             <article className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-line/10 bg-bg p-6 sm:p-9">
               <div
                 aria-hidden
-                className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-acid/10 blur-3xl"
+                className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.1),transparent_65%)]"
               />
               <div className="relative flex items-start justify-between gap-4">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line/10 bg-surface text-accent">

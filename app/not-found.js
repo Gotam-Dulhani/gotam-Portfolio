@@ -17,7 +17,7 @@ export default function NotFound() {
       <main className="relative flex min-h-[86svh] items-center overflow-hidden pt-[72px]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <div className="bg-grid grid-fade absolute inset-0 opacity-50" />
-          <div className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-acid/10 blur-[110px]" />
+          <div className="absolute -right-24 top-1/4 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgb(var(--acid)/0.11),transparent_65%)]" />
         </div>
 
         <div className="container-x w-full py-20 sm:py-28">

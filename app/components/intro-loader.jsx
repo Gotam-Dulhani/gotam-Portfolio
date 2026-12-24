@@ -1,8 +1,10 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const SESSION_KEY = 'gd-intro-v10';
+const SESSION_KEY = 'gd-intro-v12';
+const RADIUS = 78;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const STATUS = [
   'Initializing',
@@ -13,7 +15,10 @@ const STATUS = [
 
 export default function IntroLoader() {
   const [phase, setPhase] = useState('intro');
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(null);
+  const barRef = useRef(null);
+  const arcRef = useRef(null);
+  const statusRef = useRef(null);
 
   useEffect(() => {
     let seen = false;
@@ -27,33 +32,48 @@ export default function IntroLoader() {
     if (seen || reduced) {
       window.__gdIntroPending = false;
       setPhase('done');
-      return;
+      return undefined;
     }
 
     window.__gdIntroPending = true;
-
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, '1');
-    } catch {
-      /* ignore */
-    }
-
     document.body.style.overflow = 'hidden';
+
     const start = performance.now();
-    const duration = 2900;
+    const duration = 1050;
     let raf = 0;
     let exitTimer = 0;
+    let lastBucket = -1;
 
-    const tick = (now) => {
-      const value = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - value, 2.2);
-      setProgress(Math.round(eased * 100));
-      if (value < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        exitTimer = window.setTimeout(() => setPhase('exit'), 420);
+    const paint = (progress) => {
+      if (progressRef.current) {
+        progressRef.current.textContent = String(Math.round(progress * 100)).padStart(2, '0');
+      }
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      if (arcRef.current) {
+        arcRef.current.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));
+      }
+      const bucket = Math.min(Math.floor(progress * 4), STATUS.length - 1);
+      if (bucket !== lastBucket) {
+        lastBucket = bucket;
+        if (statusRef.current) statusRef.current.textContent = STATUS[bucket];
       }
     };
+
+    paint(0);
+
+    const tick = (now) => {
+      const raw = Math.min((now - start) / duration, 1);
+      paint(1 - Math.pow(1 - raw, 2));
+      if (raw < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        // Start the exit immediately at 100% — no dead pause.
+        setPhase('exit');
+      }
+    };
+
     raf = requestAnimationFrame(tick);
 
     return () => {
@@ -65,22 +85,28 @@ export default function IntroLoader() {
   }, []);
 
   useEffect(() => {
-    if (phase !== 'exit') return;
-    const timer = window.setTimeout(() => {
-      window.__gdIntroPending = false;
+    if (phase !== 'exit') return undefined;
+    window.__gdIntroPending = false;
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    // Let the curtain begin lifting, then reveal the hero portrait underneath.
+    const revealTimer = window.setTimeout(() => {
       window.dispatchEvent(new Event('gd:intro-reveal'));
+    }, 140);
+    const doneTimer = window.setTimeout(() => {
       setPhase('done');
       document.body.style.overflow = '';
-    }, 850);
-    return () => clearTimeout(timer);
+    }, 500);
+    return () => {
+      clearTimeout(revealTimer);
+      clearTimeout(doneTimer);
+    };
   }, [phase]);
 
   if (phase === 'done') return null;
-
-  const status = STATUS[Math.min(Math.floor(progress / 28), STATUS.length - 1)];
-  const radius = 78;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (progress / 100) * circumference;
 
   return (
     <div
@@ -89,65 +115,31 @@ export default function IntroLoader() {
         phase === 'exit' ? 'intro-exit' : ''
       }`}
     >
-      <style>{`
-        @keyframes loaderSpin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes loaderSoftIn {
-          from { opacity: 0; transform: translateY(16px) scale(0.98); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes loaderGlow {
-          0%, 100% { opacity: 0.45; transform: scale(1); }
-          50% { opacity: 0.8; transform: scale(1.08); }
-        }
-        .loader-spin {
-          transform-origin: 100px 100px;
-          animation: loaderSpin 8s linear infinite;
-        }
-        .loader-soft-in {
-          animation: loaderSoftIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-        .loader-glow {
-          animation: loaderGlow 2.6s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .loader-spin, .loader-soft-in, .loader-glow { animation: none !important; }
-        }
-      `}</style>
-
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-[0.1]" />
-      <div className="loader-glow pointer-events-none absolute left-1/2 top-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d6ff5c]/[0.08] blur-[120px]" />
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-[0.08]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(214,255,92,0.08),transparent_65%)]" />
 
       <div className="relative flex h-full flex-col items-center justify-between px-5 py-7 sm:px-8">
-        <div className="loader-soft-in font-mono text-[9px] uppercase tracking-[0.24em] text-white/35" style={{ animationDelay: '0.1s' }}>
+        <div className="font-mono text-[9px] uppercase tracking-[0.24em] text-white/35">
           Gotam Dulhani / Portfolio
         </div>
 
-        <div className="loader-soft-in flex flex-col items-center text-center" style={{ animationDelay: '0.2s' }}>
+        <div className="flex flex-col items-center text-center">
           <div className="relative flex h-[220px] w-[220px] items-center justify-center">
             <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
-              <circle cx="100" cy="100" r={radius} fill="none" stroke="rgba(240,238,229,0.08)" strokeWidth="1.5" />
+              <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="rgba(240,238,229,0.08)" strokeWidth="1.5" />
               <circle
+                ref={arcRef}
                 cx="100"
                 cy="100"
-                r={radius}
+                r={RADIUS}
                 fill="none"
                 stroke="#d6ff5c"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={offset}
+                strokeDasharray={CIRCUMFERENCE}
+                strokeDashoffset={CIRCUMFERENCE}
                 transform="rotate(-90 100 100)"
-                style={{ transition: 'stroke-dashoffset 0.18s linear' }}
               />
-              <g className="loader-spin">
-                <circle cx="100" cy="22" r="3.5" fill="#d6ff5c" />
-                <circle cx="178" cy="100" r="2" fill="rgba(240,238,229,0.35)" />
-                <circle cx="100" cy="178" r="2" fill="rgba(240,238,229,0.18)" />
-                <circle cx="22" cy="100" r="2" fill="rgba(240,238,229,0.18)" />
-              </g>
             </svg>
 
             <div className="relative px-6 text-center">
@@ -163,23 +155,31 @@ export default function IntroLoader() {
             </div>
           </div>
 
-          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.3em] text-white/35">
-            {status}
+          <p
+            ref={statusRef}
+            className="mt-8 font-mono text-[10px] uppercase tracking-[0.3em] text-white/35"
+          >
+            Initializing
           </p>
           <p className="mt-3 text-sm tracking-[-0.01em] text-white/55">
-            Software Engineer <span className="text-[#d6ff5c]">/</span> AI <span className="text-[#d6ff5c]">/</span> Full-Stack
+            Software Engineer <span className="text-[#d6ff5c]">/</span> AI{' '}
+            <span className="text-[#d6ff5c]">/</span> Full-Stack
           </p>
         </div>
 
-        <div className="loader-soft-in w-full max-w-sm text-center" style={{ animationDelay: '0.35s' }}>
-          <p className="font-display text-5xl italic leading-none text-[#d6ff5c]">
-            {String(progress).padStart(2, '0')}
+        <div className="w-full max-w-sm text-center">
+          <p ref={progressRef} className="font-display text-5xl italic leading-none text-[#d6ff5c]">
+            00
           </p>
           <div className="mt-4 h-px w-full overflow-hidden bg-white/10">
-            <div className="h-full bg-[#d6ff5c] transition-[width] duration-150 ease-linear" style={{ width: `${progress}%` }} />
+            <div
+              ref={barRef}
+              className="h-full w-full origin-left bg-[#d6ff5c]"
+              style={{ transform: 'scaleX(0)' }}
+            />
           </div>
           <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.18em] text-white/25">
-            {progress === 100 ? 'Welcome' : 'Please wait'}
+            Loading
           </p>
         </div>
       </div>
