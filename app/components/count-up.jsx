@@ -1,24 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
+// Counts up by writing textContent directly — no React re-render per frame.
 export default function CountUp({ end = 0, suffix = '', prefix = '', duration = 1600, className = '' }) {
   const ref = useRef(null);
-  const [value, setValue] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) return undefined;
 
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setValue(end);
-      return;
+    const render = (value) => {
+      el.textContent = `${prefix}${value}${suffix}`;
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      render(end);
+      return undefined;
     }
 
-    let raf;
+    let raf = 0;
     let started = false;
 
     const run = () => {
@@ -26,7 +27,7 @@ export default function CountUp({ end = 0, suffix = '', prefix = '', duration = 
       const tick = (now) => {
         const progress = Math.min((now - start) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
-        setValue(Math.round(eased * end));
+        render(Math.round(eased * end));
         if (progress < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
@@ -48,13 +49,11 @@ export default function CountUp({ end = 0, suffix = '', prefix = '', duration = 
       observer.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [end, duration]);
+  }, [end, duration, prefix, suffix]);
 
   return (
     <span ref={ref} className={className}>
-      {prefix}
-      {value}
-      {suffix}
+      {prefix}0{suffix}
     </span>
   );
 }

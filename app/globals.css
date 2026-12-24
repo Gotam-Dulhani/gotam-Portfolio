@@ -34,11 +34,12 @@
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: rgb(var(--bg));
+    /* Subtle grain baked into the body background — no full-screen overlay layer. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
     color: rgb(var(--ink));
   }
 
@@ -72,24 +73,6 @@
   }
 }
 
-/* ---------- Lenis smooth scroll ---------- */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 /* ---------- Layout helpers ---------- */
 @layer components {
   .container-x {
@@ -108,22 +91,6 @@ html.lenis body {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-/* ---------- Film grain ---------- */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-.dark body::before {
-  opacity: 0.04;
 }
 
 /* ---------- Custom cursor ---------- */
@@ -258,8 +225,12 @@ html.has-cursor select {
     transform: translate3d(-50%, 0, 0);
   }
 }
+.marquee {
+  contain: paint;
+}
 .marquee-track {
   animation: marquee 48s linear infinite;
+  will-change: transform;
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;

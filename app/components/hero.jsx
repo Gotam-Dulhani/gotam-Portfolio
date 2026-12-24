@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -16,11 +15,10 @@ import {
 import CountUp from './count-up';
 import LiveClock from './live-clock';
 import Magnetic from './magnetic';
+import NeuralCore from './neural-core';
 import { projectCount } from '../data/projects';
 import { skillCount } from '../data/skills';
 import { experienceCount } from '../data/experience';
-
-const NeuralCore = dynamic(() => import('./neural-core'), { ssr: false });
 
 const roles = [
   'Software Engineer @ Astrik',

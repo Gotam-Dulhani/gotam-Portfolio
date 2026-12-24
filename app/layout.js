@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import ThemeProvider from './components/theme-provider';
-import SmoothScroll from './components/smooth-scroll';
 import Cursor from './components/cursor';
 import PortfolioChat from './components/portfolio-chat';
 
@@ -125,7 +124,6 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
         <ThemeProvider>
-          <SmoothScroll />
           <Cursor />
           {children}
           <PortfolioChat />

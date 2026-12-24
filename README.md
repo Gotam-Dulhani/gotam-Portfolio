@@ -12,7 +12,7 @@ Personal portfolio of **Gotam Dulhani**, a Software Engineer at Astrik and final
 
 This portfolio is designed as a fast, editorial-style showcase rather than a template. It includes:
 
-- A Three.js-powered hero visual and custom motion system
+- A lightweight Canvas 2D constellation hero visual with a custom motion system
 - 25 projects with source links and live demos where available
 - 62 skills across languages, frontend, backend, databases, AI/ML, GenAI, and DevOps
 - 7 professional roles and internships
@@ -26,7 +26,7 @@ This portfolio is designed as a fast, editorial-style showcase rather than a tem
 | --- | --- |
 | Framework | Next.js 15 (App Router) |
 | UI | React 19, Tailwind CSS 3 |
-| 3D / Motion | Three.js, Lenis smooth scroll |
+| Motion | Canvas 2D, CSS animations, native smooth scroll |
 | Icons | Lucide React |
 | Fonts | Geist, Instrument Serif |
 | AI assistant | Google Gemini API (REST) |

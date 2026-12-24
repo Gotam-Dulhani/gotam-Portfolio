@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const SESSION_KEY = 'gd-intro-v12';
+const SESSION_KEY = 'gd-intro-v13';
 const RADIUS = 78;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 

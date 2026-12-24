@@ -339,7 +339,6 @@ export default function PortfolioChat() {
           id="portfolio-chat-panel"
           role="dialog"
           aria-labelledby="portfolio-chat-title"
-          data-lenis-prevent
           className="animate-panel-in fixed bottom-24 right-4 z-[80] flex h-[min(72dvh,560px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[28px] border border-line/15 bg-bg shadow-[0_28px_90px_-24px_rgba(0,0,0,0.45)] sm:bottom-28 sm:right-7"
         >
           <div
@@ -376,7 +375,6 @@ export default function PortfolioChat() {
 
           <div
             ref={scrollAreaRef}
-            data-lenis-prevent
             role="log"
             aria-live="polite"
             aria-busy={pending}
