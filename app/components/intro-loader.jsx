@@ -66,9 +66,9 @@ export default function IntroLoader() {
 
   useEffect(() => {
     if (phase !== 'exit') return;
-    window.__gdIntroPending = false;
-    window.dispatchEvent(new Event('gd:intro-reveal'));
     const timer = window.setTimeout(() => {
+      window.__gdIntroPending = false;
+      window.dispatchEvent(new Event('gd:intro-reveal'));
       setPhase('done');
       document.body.style.overflow = '';
     }, 850);

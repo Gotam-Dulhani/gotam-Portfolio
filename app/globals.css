@@ -404,83 +404,157 @@ html.has-cursor select {
 
 /* ---------- Hero portrait reveal ---------- */
 .hero-portrait-scene {
-  perspective: 1200px;
+  perspective: 1300px;
 }
 .hero-portrait-tilt {
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .hero-portrait-stage {
-  opacity: 0;
-  transform-origin: 55% 55%;
+  visibility: hidden;
   transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
 }
 .hero-portrait-stage.is-revealed {
-  animation: hero-portrait-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  visibility: visible;
 }
-@keyframes hero-portrait-reveal {
+
+.hero-portrait-rig {
+  perspective: 1100px;
+}
+.hero-portrait-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hero-card-face {
+  transform: rotateY(0deg) translateZ(1px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.hero-card-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+.hero-portrait-stage.is-revealed .hero-portrait-card {
+  animation: hero-card-spin 3.4s linear both;
+}
+@keyframes hero-card-spin {
   0% {
-    opacity: 0;
-    transform: translate3d(52px, 42px, -130px) rotateX(16deg) rotateY(-32deg)
-      scale(0.86);
-    filter: blur(10px);
+    transform: translate3d(0, 44px, -160px) rotateX(16deg) rotateY(-540deg)
+      scale(0.78);
   }
-  55% {
-    opacity: 1;
-    filter: blur(0);
+  8% {
+    transform: translate3d(0, 38px, -130px) rotateX(14deg) rotateY(-470deg)
+      scale(0.8);
   }
-  78% {
-    transform: translate3d(-4px, -5px, 8px) rotateX(-3deg) rotateY(4deg) scale(1.015);
+  20% {
+    transform: translate3d(0, 28px, -90px) rotateX(10deg) rotateY(-360deg)
+      scale(0.84);
+  }
+  34% {
+    transform: translate3d(0, 18px, -55px) rotateX(7deg) rotateY(-250deg) scale(0.88);
+  }
+  48% {
+    transform: translate3d(0, 10px, -30px) rotateX(4deg) rotateY(-160deg) scale(0.92);
+  }
+  62% {
+    transform: translate3d(0, 4px, -12px) rotateX(2deg) rotateY(-85deg) scale(0.96);
+  }
+  74% {
+    transform: translate3d(0, 0, -2px) rotateX(0deg) rotateY(-32deg) scale(0.99);
+  }
+  84% {
+    transform: translate3d(0, -4px, 12px) rotateX(-3deg) rotateY(6deg) scale(1.015);
+  }
+  91% {
+    transform: translate3d(0, 2px, 2px) rotateX(1deg) rotateY(-4deg) scale(1.004);
+  }
+  96% {
+    transform: translate3d(0, -1px, 0) rotateX(0deg) rotateY(1.5deg) scale(1);
   }
   100% {
-    opacity: 1;
     transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
-    filter: blur(0);
   }
 }
 
 .hero-portrait-photo {
-  transform: scale(1.22) translateY(3%);
+  transform: scale(1.24) translateY(2%);
 }
 .hero-portrait-stage.is-revealed .hero-portrait-photo {
-  animation: hero-portrait-photo-reveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-portrait-photo-reveal 3.2s cubic-bezier(0.65, 0, 0.25, 1) both;
 }
 @keyframes hero-portrait-photo-reveal {
   0% {
-    transform: scale(1.24) translateY(3%);
+    transform: scale(1.24) translateY(2%);
   }
   100% {
     transform: scale(1) translateY(0);
   }
 }
 
+.hero-chip {
+  opacity: 0;
+  transform: translate3d(var(--chip-x, 0px), 12px, 50px) scale(0.84);
+}
+.hero-portrait-stage.is-revealed .hero-chip {
+  animation: hero-chip-in 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 2.6s) both;
+}
+@keyframes hero-chip-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--chip-x, 0px), 12px, 50px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-tag-pop {
+  opacity: 0;
+}
+.hero-portrait-stage.is-revealed .hero-tag-pop {
+  animation: hero-tag-pop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 2.7s both;
+}
+@keyframes hero-tag-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 12px, 40px) rotate(-16deg) scale(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) rotate(-6deg) scale(1);
+  }
+}
+
 .hero-portrait-sheen {
   background: linear-gradient(
     105deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent 62%
+    transparent 40%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 60%
   );
   opacity: 0;
   mix-blend-mode: screen;
   transform: translateX(-130%);
 }
 .hero-portrait-stage.is-revealed .hero-portrait-sheen {
-  animation: hero-portrait-sheen 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  animation: hero-portrait-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 3.25s both;
 }
 @keyframes hero-portrait-sheen {
   0% {
     opacity: 0;
     transform: translateX(-130%);
   }
-  18% {
-    opacity: 0.85;
+  22% {
+    opacity: 0.7;
   }
   70% {
-    opacity: 0.65;
+    opacity: 0.45;
   }
   100% {
     opacity: 0;
@@ -490,13 +564,13 @@ html.has-cursor select {
 
 .hero-portrait-glare {
   background: radial-gradient(
-    220px circle at var(--gx, 50%) var(--gy, 20%),
-    rgb(var(--acid) / 0.24),
+    180px circle at var(--gx, 50%) var(--gy, 20%),
+    rgb(var(--acid) / 0.16),
     transparent 70%
   );
   opacity: 0;
   mix-blend-mode: screen;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
 }
 .hero-portrait-scene:hover .hero-portrait-glare {
   opacity: 1;
@@ -506,16 +580,16 @@ html.has-cursor select {
   opacity: 0;
 }
 .hero-portrait-stage.is-revealed .hero-badge-pop {
-  animation: hero-badge-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  animation: hero-badge-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 3s both;
 }
 @keyframes hero-badge-pop {
   0% {
     opacity: 0;
-    transform: scale(0.5) rotate(-18deg) translateZ(60px);
+    transform: perspective(600px) rotateY(-72deg) rotateZ(-10deg) scale(0.72);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotate(0deg) translateZ(0);
+    transform: perspective(600px) rotateY(0deg) rotateZ(0deg) scale(1);
   }
 }
 
@@ -542,15 +616,20 @@ html.has-cursor select {
   .animate-fade-in-up {
     opacity: 1;
   }
-  .hero-portrait-stage,
+  .hero-portrait-card,
   .hero-portrait-photo,
   .hero-badge-pop,
+  .hero-chip,
   .hero-portrait-sheen,
   .hero-portrait-glare {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+  .hero-tag-pop {
+    animation: none !important;
+    opacity: 1 !important;
   }
   .hero-portrait-tilt {
     transform: none !important;

@@ -131,8 +131,8 @@ export default function Hero() {
     const rect = el.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--ry', `${(nx * 10).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${(-ny * 8).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${(nx * 6).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${(-ny * 5).toFixed(2)}deg`);
     el.style.setProperty('--gx', `${((nx + 0.5) * 100).toFixed(1)}%`);
     el.style.setProperty('--gy', `${((ny + 0.5) * 100).toFixed(1)}%`);
   };
@@ -286,40 +286,84 @@ export default function Hero() {
                   portraitRevealed ? 'is-revealed' : ''
                 }`}
               >
-                <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
+                <span className="hero-tag-pop absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
                   AI × Full-Stack
                 </span>
 
-                <span className="animate-float absolute -left-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                  Python
+                <span
+                  className="hero-chip absolute -left-6 top-[20%] z-20 hidden sm:block"
+                  style={{ '--d': '2.55s', '--chip-x': '-24px' }}
+                >
+                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                    Python
+                  </span>
                 </span>
-                <span className="animate-float-delayed absolute -right-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                  React.js
+                <span
+                  className="hero-chip absolute -right-6 top-[20%] z-20 hidden sm:block"
+                  style={{ '--d': '2.7s', '--chip-x': '24px' }}
+                >
+                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                    React.js
+                  </span>
                 </span>
-                <span className="animate-float absolute -right-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                  .NET
+                <span
+                  className="hero-chip absolute -right-10 bottom-[24%] z-20 hidden sm:block"
+                  style={{ '--d': '2.85s', '--chip-x': '24px' }}
+                >
+                  <span className="animate-float inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                    .NET
+                  </span>
                 </span>
-                <span className="animate-float absolute -left-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                  LangGraph
+                <span
+                  className="hero-chip absolute -left-10 bottom-[24%] z-20 hidden sm:block"
+                  style={{ '--d': '3s', '--chip-x': '-24px' }}
+                >
+                  <span className="animate-float-delayed inline-flex rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md">
+                    LangGraph
+                  </span>
                 </span>
 
-                <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
-                    <div className="hero-portrait-photo absolute inset-0">
-                      <Image
-                        src="/Gotam.jpeg"
-                        alt="Gotam Dulhani"
-                        fill
-                        priority
-                        sizes="(max-width: 1024px) 80vw, 360px"
-                        className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
-                      />
+                <div className="hero-portrait-rig relative">
+                  <div className="hero-portrait-card">
+                    <div className="hero-card-face relative">
+                      <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
+                        <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
+                          <div className="hero-portrait-photo absolute inset-0">
+                            <Image
+                              src="/Gotam.jpeg"
+                              alt="Gotam Dulhani"
+                              fill
+                              priority
+                              sizes="(max-width: 1024px) 80vw, 360px"
+                              className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
+                            />
+                          </div>
+                          <div className="hero-portrait-sheen pointer-events-none absolute inset-0 z-10" />
+                          <div className="hero-portrait-glare pointer-events-none absolute inset-0 z-10" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                          <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+                        </div>
+                      </div>
                     </div>
-                    <div className="hero-portrait-sheen pointer-events-none absolute inset-0 z-10" />
-                    <div className="hero-portrait-glare pointer-events-none absolute inset-0 z-10" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                    <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
 
+                    <div className="hero-card-face hero-card-back">
+                      <div className="relative h-full overflow-hidden rounded-[999px_999px_30px_30px] border border-acid/25 bg-surface p-2 shadow-2xl shadow-black/10">
+                        <div className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[999px_999px_24px_24px] bg-[#0b0c08]">
+                          <div className="bg-grid absolute inset-0 opacity-70" />
+                          <div className="absolute -top-12 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-acid/20 blur-3xl" />
+                          <div className="absolute -bottom-14 right-0 h-40 w-40 rounded-full bg-accent/15 blur-3xl" />
+                          <span className="relative font-mono text-[8px] uppercase tracking-[0.3em] text-white/40">
+                            Gotam Dulhani
+                          </span>
+                          <span className="relative mt-4 font-display text-[4.5rem] italic leading-none text-acid">
+                            GD
+                          </span>
+                          <span className="relative mt-5 font-mono text-[8px] uppercase tracking-[0.24em] text-white/35">
+                            Portfolio · 2026
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
