@@ -403,61 +403,119 @@ html.has-cursor select {
 }
 
 /* ---------- Hero portrait reveal ---------- */
+.hero-portrait-scene {
+  perspective: 1200px;
+}
+.hero-portrait-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
 .hero-portrait-stage {
   opacity: 0;
-  transform-origin: 62% 56%;
+  transform-origin: 55% 55%;
+  transform-style: preserve-3d;
   will-change: transform, opacity, filter;
 }
 .hero-portrait-stage.is-revealed {
-  animation: hero-portrait-reveal 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-portrait-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes hero-portrait-reveal {
   0% {
     opacity: 0;
-    transform: perspective(1100px) translate3d(86px, 54px, -180px) rotateY(-46deg)
-      rotateZ(5deg) scale(0.8);
-    filter: blur(16px);
+    transform: translate3d(52px, 42px, -130px) rotateX(16deg) rotateY(-32deg)
+      scale(0.86);
+    filter: blur(10px);
   }
-  45% {
+  55% {
     opacity: 1;
+    filter: blur(0);
+  }
+  78% {
+    transform: translate3d(-4px, -5px, 8px) rotateX(-3deg) rotateY(4deg) scale(1.015);
   }
   100% {
     opacity: 1;
-    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg)
-      scale(1);
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
     filter: blur(0);
   }
 }
 
 .hero-portrait-photo {
-  transform: scale(1.28) translateY(4%);
+  transform: scale(1.22) translateY(3%);
 }
 .hero-portrait-stage.is-revealed .hero-portrait-photo {
-  animation: hero-portrait-photo-reveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-portrait-photo-reveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes hero-portrait-photo-reveal {
   0% {
-    transform: scale(1.32) translateY(4%);
+    transform: scale(1.24) translateY(3%);
   }
   100% {
     transform: scale(1) translateY(0);
   }
 }
 
+.hero-portrait-sheen {
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 62%
+  );
+  opacity: 0;
+  mix-blend-mode: screen;
+  transform: translateX(-130%);
+}
+.hero-portrait-stage.is-revealed .hero-portrait-sheen {
+  animation: hero-portrait-sheen 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+@keyframes hero-portrait-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-130%);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(130%);
+  }
+}
+
+.hero-portrait-glare {
+  background: radial-gradient(
+    220px circle at var(--gx, 50%) var(--gy, 20%),
+    rgb(var(--acid) / 0.24),
+    transparent 70%
+  );
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
+}
+.hero-portrait-scene:hover .hero-portrait-glare {
+  opacity: 1;
+}
+
 .hero-badge-pop {
   opacity: 0;
 }
 .hero-portrait-stage.is-revealed .hero-badge-pop {
-  animation: hero-badge-pop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both;
+  animation: hero-badge-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
 }
 @keyframes hero-badge-pop {
   0% {
     opacity: 0;
-    transform: scale(0.55) rotate(-14deg);
+    transform: scale(0.5) rotate(-18deg) translateZ(60px);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotate(0deg);
+    transform: scale(1) rotate(0deg) translateZ(0);
   }
 }
 
@@ -486,11 +544,16 @@ html.has-cursor select {
   }
   .hero-portrait-stage,
   .hero-portrait-photo,
-  .hero-badge-pop {
+  .hero-badge-pop,
+  .hero-portrait-sheen,
+  .hero-portrait-glare {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+  .hero-portrait-tilt {
+    transform: none !important;
   }
   .reveal {
     opacity: 1;

@@ -125,6 +125,26 @@ export default function Hero() {
     };
   }, []);
 
+  const handlePortraitMove = (event) => {
+    if (event.pointerType === 'touch') return;
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--ry', `${(nx * 10).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${(-ny * 8).toFixed(2)}deg`);
+    el.style.setProperty('--gx', `${((nx + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${((ny + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const handlePortraitLeave = (event) => {
+    const el = event.currentTarget;
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--gx', '50%');
+    el.style.setProperty('--gy', '20%');
+  };
+
   return (
     <section id="top" className="relative overflow-hidden pb-10 pt-28 sm:pt-32 md:min-h-svh">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -251,53 +271,61 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="relative order-first mx-auto w-full max-w-[440px] md:order-none md:ml-auto">
+          <div
+            className="hero-portrait-scene relative order-first mx-auto w-full max-w-[440px] md:order-none md:ml-auto"
+            onPointerMove={handlePortraitMove}
+            onPointerLeave={handlePortraitLeave}
+          >
             <div className="pointer-events-none absolute -inset-x-14 -inset-y-16 -z-10 opacity-70 sm:opacity-100">
               <NeuralCore />
             </div>
 
-            <div
-              className={`hero-portrait-stage relative mx-auto w-[64%] max-w-[290px] sm:w-[76%] sm:max-w-[330px] lg:w-[82%] lg:max-w-[360px] ${
-                portraitRevealed ? 'is-revealed' : ''
-              }`}
-            >
-              <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
-                AI × Full-Stack
-              </span>
+            <div className="hero-portrait-tilt">
+              <div
+                className={`hero-portrait-stage relative mx-auto w-[64%] max-w-[290px] sm:w-[76%] sm:max-w-[330px] lg:w-[82%] lg:max-w-[360px] ${
+                  portraitRevealed ? 'is-revealed' : ''
+                }`}
+              >
+                <span className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full bg-acid px-3.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-black shadow-lg">
+                  AI × Full-Stack
+                </span>
 
-              <span className="animate-float absolute -left-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                Python
-              </span>
-              <span className="animate-float-delayed absolute -right-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                React.js
-              </span>
-              <span className="animate-float absolute -right-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                .NET
-              </span>
-              <span className="animate-float absolute -left-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
-                LangGraph
-              </span>
+                <span className="animate-float absolute -left-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                  Python
+                </span>
+                <span className="animate-float-delayed absolute -right-6 top-[20%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                  React.js
+                </span>
+                <span className="animate-float absolute -right-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                  .NET
+                </span>
+                <span className="animate-float absolute -left-10 bottom-[24%] z-20 hidden rounded-full border border-line/15 bg-bg/80 px-3 py-1.5 font-mono text-[10px] text-ink shadow-sm backdrop-blur-md sm:block">
+                  LangGraph
+                </span>
 
-              <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
-                  <div className="hero-portrait-photo absolute inset-0">
-                    <Image
-                      src="/Gotam.jpeg"
-                      alt="Gotam Dulhani"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 80vw, 360px"
-                      className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
-                    />
+                <div className="relative overflow-hidden rounded-[999px_999px_30px_30px] border border-line/15 bg-surface p-2 shadow-2xl shadow-black/10">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[999px_999px_24px_24px] bg-elevated">
+                    <div className="hero-portrait-photo absolute inset-0">
+                      <Image
+                        src="/Gotam.jpeg"
+                        alt="Gotam Dulhani"
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 80vw, 360px"
+                        className="object-cover object-[center_20%] transition-transform duration-700 hover:scale-[1.02]"
+                      />
+                    </div>
+                    <div className="hero-portrait-sheen pointer-events-none absolute inset-0 z-10" />
+                    <div className="hero-portrait-glare pointer-events-none absolute inset-0 z-10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                    <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                  <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
-
                 </div>
-              </div>
 
-              <div className="hero-badge-pop absolute -bottom-9 -right-2 z-20 sm:-right-6">
-                <CircularBadge />
+                <div className="hero-badge-pop absolute -bottom-9 -right-2 z-20 sm:-right-6">
+                  <CircularBadge />
+                </div>
               </div>
             </div>
           </div>
